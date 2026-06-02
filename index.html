@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bioestatística — Guia Interativo de Estudos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f2ec;--bg2:#edeae2;--bg3:#e4e0d6;--bg4:#d8d3c8;
+  --ink:#1a1714;--ink2:#3d3a35;--ink3:#6b6760;--ink4:#9c9892;
+  --acc1:#c0410a;--acc1l:#f5d5c8;--acc1m:#e88560;
+  --acc2:#1a5c3a;--acc2l:#c8e8d8;--acc2m:#4a9e72;
+  --acc3:#0a3d6b;--acc3l:#c8ddf5;--acc3m:#4a82c0;
+  --acc4:#6b3a0a;--acc4l:#f0dcc8;--acc4m:#c0824a;
+  --bd:rgba(26,23,20,.1);--bd2:rgba(26,23,20,.18);
+  --r:10px;--rs:6px;--sh:0 2px 16px rgba(26,23,20,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh;}
+.shell{display:flex;min-height:100vh;}
+.sidebar{width:260px;flex-shrink:0;background:var(--ink);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s;}
+.sb-top{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sb-top h2{font-size:11px;font-weight:700;color:var(--acc1m);letter-spacing:.12em;text-transform:uppercase;}
+.sb-top p{font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;}
+.sb-prog{padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-prog-l{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.4);margin-bottom:5px;}
+.sb-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+.sb-fill{height:3px;background:linear-gradient(90deg,var(--acc1),var(--acc4));border-radius:2px;width:0%;transition:width .4s;}
+.sb-sec{padding:10px 20px 4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.3);}
+.sbn{list-style:none;padding:0 10px 10px;}
+.sbn li a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--rs);font-size:12px;color:rgba(255,255,255,.5);text-decoration:none;cursor:pointer;transition:all .15s;}
+.sbn li a:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);}
+.sbn li a.active{background:rgba(192,65,10,.2);color:var(--acc1m);}
+.sbn li a .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0;transition:background .2s;}
+.sbn li a.done .dot{background:var(--acc2m);}
+.sbn li a .lbl{flex:1;}
+.sbn li a .num{font-size:10px;font-family:'JetBrains Mono',monospace;opacity:.5;}
+.main{margin-left:260px;flex:1;}
+.topbar{background:var(--bg);border-bottom:1px solid var(--bd);padding:0 32px;height:54px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;}
+.topbar h1{font-size:13px;font-weight:600;flex:1;color:var(--ink2);}
+.tb-acts{display:flex;gap:6px;}
+.btn{padding:6px 14px;border-radius:20px;font-size:11.5px;font-weight:700;border:1px solid var(--bd2);background:transparent;color:var(--ink3);cursor:pointer;transition:all .15s;font-family:'Syne',sans-serif;}
+.btn:hover{background:var(--bg3);}
+.btn-fill{background:var(--acc1);border-color:var(--acc1);color:#fff;}
+.btn-fill:hover{background:#a03508;}
+.mtog{display:none;background:none;border:1px solid var(--bd);color:var(--ink2);padding:6px 10px;border-radius:var(--rs);cursor:pointer;font-size:16px;}
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+.ovl.show{display:block;}
+.vtabs{display:flex;padding:0 32px;background:var(--bg);border-bottom:1px solid var(--bd);}
+.vtab{padding:11px 16px;font-size:12px;font-weight:700;cursor:pointer;border:none;border-bottom:3px solid transparent;background:transparent;color:var(--ink4);transition:all .15s;font-family:'Syne',sans-serif;}
+.vtab.active{color:var(--acc1);border-bottom-color:var(--acc1);}
+.vtab:hover:not(.active){color:var(--ink2);}
+.cnt{padding:28px 32px 80px;max-width:900px;}
+.panel{display:none;}.panel.active{display:block;}
+.sec{display:none;}.sec.active{display:block;}
+.hero{background:var(--ink);border-radius:var(--r);padding:32px;margin-bottom:22px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:rgba(192,65,10,.15);}
+.hero::after{content:'';position:absolute;right:40px;top:40px;width:120px;height:120px;border-radius:50%;background:rgba(192,65,10,.08);}
+.hero h2{font-family:'Instrument Serif',serif;font-size:28px;font-weight:400;color:#fff;margin-bottom:8px;position:relative;}
+.hero h2 em{color:var(--acc1m);font-style:italic;}
+.hero p{font-size:13px;color:rgba(255,255,255,.5);max-width:500px;position:relative;}
+.hero-badges{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap;position:relative;}
+.hbdg{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px;}
+.sc{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:14px;text-align:center;}
+.sc .n{font-size:28px;font-weight:800;}.sc .l{font-size:10.5px;color:var(--ink4);margin-top:2px;}
+.stit{font-size:10.5px;font-weight:700;color:var(--ink4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;margin-top:28px;}
+.card{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:20px;margin-bottom:14px;}
+.ctit{font-size:10px;font-weight:800;color:var(--ink4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px;margin-bottom:22px;}
+.ccard{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:20px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden;}
+.ccard:hover{transform:translateY(-3px);box-shadow:var(--sh);}
+.ccard .cbdr{position:absolute;left:0;top:0;width:5px;height:100%;border-radius:2px 0 0 2px;}
+.ccard .cico{font-size:28px;margin-bottom:10px;}
+.ccard h3{font-size:15px;font-weight:700;margin-bottom:4px;}
+.ccard p{font-size:12px;color:var(--ink3);line-height:1.5;}
+.ccard .cfor{font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:8px;padding:6px 10px;background:var(--bg2);border-radius:var(--rs);}
+.ctable{width:100%;border-collapse:collapse;margin:12px 0;}
+.ctable th,.ctable td{padding:11px 14px;border:1px solid var(--bd);font-size:12.5px;text-align:left;}
+.ctable th{background:var(--ink);color:#fff;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;}
+.ctable tr:nth-child(even) td{background:var(--bg);}
+.ctable .hl{font-weight:700;color:var(--acc1);}
+.calc-wrap{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:24px;margin-bottom:16px;}
+.calc-inp-row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-end;flex-wrap:wrap;}
+.calc-inp-grp{flex:1;min-width:120px;}
+.calc-inp-grp label{display:block;font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.07em;}
+.calc-inp-grp input{width:100%;padding:9px 12px;border:1px solid var(--bd2);border-radius:var(--rs);font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--bg);color:var(--ink);outline:none;transition:border-color .15s;}
+.calc-inp-grp input:focus{border-color:var(--acc1);}
+.calc-res{background:var(--ink);color:#fff;border-radius:var(--rs);padding:16px 20px;margin-top:14px;display:none;}
+.calc-res.show{display:block;}
+.calc-res .cr-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:6px;}
+.calc-res .cr-val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:var(--acc1m);}
+.step-row{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
+.step{background:var(--bg2);border-radius:var(--rs);padding:10px 14px;font-size:12.5px;border-left:3px solid var(--acc1);}
+.step strong{color:var(--acc1);}
+.vis-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+.vis-box{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:18px;text-align:center;}
+.vis-box h4{font-size:12px;font-weight:700;margin-bottom:4px;}
+.vis-box p{font-size:11px;color:var(--ink3);margin-bottom:12px;}
+.target{position:relative;width:130px;height:130px;margin:0 auto;}
+.ring{position:absolute;border-radius:50%;border:2px solid;}
+.ring1{inset:0;border-color:rgba(26,23,20,.15);}
+.ring2{inset:20px;border-color:rgba(26,23,20,.12);}
+.ring3{inset:40px;border-color:rgba(26,23,20,.1);}
+.ring4{inset:58px;border-color:var(--acc1);background:rgba(192,65,10,.1);}
+.dot-vis{position:absolute;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);}
+.vis-label{margin-top:10px;font-size:11.5px;font-weight:700;}
+.vis-sub{font-size:10.5px;color:var(--ink3);}
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:22px;}
+.fc{height:200px;perspective:1000px;cursor:pointer;}
+.fcin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s;}
+.fc.flip .fcin{transform:rotateY(180deg);}
+.fcf,.fcb{position:absolute;width:100%;height:100%;backface-visibility:hidden;background:#fff;border:1px solid var(--bd);border-radius:var(--r);display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;flex-direction:column;gap:8px;}
+.fcb{transform:rotateY(180deg);background:var(--ink);}
+.fctag{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);}
+.fcf p{font-size:14px;font-weight:700;color:var(--ink);line-height:1.5;}
+.fcb p{font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.6;}
+.fcb .fctag{color:var(--acc1m);}
+.fchint{font-size:10px;color:var(--ink4);position:absolute;bottom:9px;right:11px;}
+.qshell{max-width:680px;}
+.qpbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:20px;}
+.qpfill{height:4px;background:linear-gradient(90deg,var(--acc1),var(--acc4));border-radius:2px;transition:width .4s;}
+.qinfo{display:flex;justify-content:space-between;font-size:12px;color:var(--ink4);margin-bottom:14px;}
+.qq{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:22px;margin-bottom:12px;}
+.qq-tema{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.qq-text{font-size:15px;font-weight:600;line-height:1.65;margin-bottom:4px;}
+.qopts{display:flex;flex-direction:column;gap:7px;margin-top:14px;}
+.qopt{padding:11px 15px;border-radius:var(--rs);border:1px solid var(--bd2);background:var(--bg);color:var(--ink2);font-size:13px;cursor:pointer;text-align:left;transition:all .15s;font-family:'Syne',sans-serif;line-height:1.5;}
+.qopt:hover:not(:disabled){border-color:var(--acc1);color:var(--ink);}
+.qopt.correct{background:rgba(26,92,58,.12);border-color:var(--acc2);color:var(--acc2);}
+.qopt.wrong{background:rgba(192,65,10,.08);border-color:var(--acc1);color:var(--acc1);}
+.qfb{border-radius:var(--r);padding:14px 16px;margin-top:12px;display:none;font-size:13px;line-height:1.7;}
+.qfb.show{display:block;}
+.qfb.ok{background:rgba(26,92,58,.08);border:1px solid rgba(26,92,58,.25);}
+.qfb.nok{background:rgba(192,65,10,.06);border:1px solid rgba(192,65,10,.2);}
+.qfb-head{font-size:13.5px;font-weight:800;margin-bottom:5px;}
+.qfb-body{font-size:12.5px;color:var(--ink2);line-height:1.65;}
+.qnav-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.sbtn{padding:7px 14px;border-radius:14px;font-size:12px;font-weight:700;border:1px solid var(--bd2);background:transparent;color:var(--ink3);cursor:pointer;transition:all .15s;font-family:'Syne',sans-serif;}
+.sbtn:hover{background:var(--bg3);}
+.score-card{background:var(--ink);border-radius:var(--r);padding:28px;text-align:center;}
+.score-card h2{font-family:'Instrument Serif',serif;font-size:22px;color:#fff;margin-bottom:8px;}
+.score-card p{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px;}
+.big-score{font-size:60px;font-weight:900;color:var(--acc1m);margin:10px 0;}
+.tl{position:relative;padding-left:30px;margin:10px 0 20px;}
+.tl::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--acc1),var(--acc4),var(--acc3));}
+.tli{position:relative;margin-bottom:18px;}
+.tli::before{content:'';position:absolute;left:-23px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--acc1);border:2px solid var(--bg);}
+.tli-in{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;}
+.tl-yr{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;margin-bottom:6px;}
+.tl-title{font-size:14px;font-weight:700;margin-bottom:4px;}
+.tl-body{font-size:12.5px;color:var(--ink2);line-height:1.6;}
+.mnem{background:rgba(106,58,10,.08);border:1px solid rgba(106,58,10,.2);border-left:3px solid var(--acc4);border-radius:var(--rs);padding:12px 15px;margin:12px 0;font-size:13px;color:var(--acc4);}
+.mnem strong{color:var(--acc4m);}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}.mtog{display:block;}
+  .cnt{padding:18px 16px 80px;}
+  .vtabs{padding:0 16px;}
+  .topbar{padding:0 14px;}
+  .vis-wrap{grid-template-columns:1fr;}
+  .cgrid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="ovl" id="ovl" onclick="closeSb()"></div>
+<div class="shell">
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <h2>Bioestatística</h2>
+    <p>Guia Interativo de Estudos</p>
+  </div>
+  <div class="sb-prog">
+    <div class="sb-prog-l"><span>Progresso</span><span id="pbl">0/3 temas</span></div>
+    <div class="sb-bar"><div class="sb-fill" id="pf"></div></div>
+  </div>
+  <div class="sb-sec">Temas</div>
+  <ul class="sbn">
+    <li><a id="sb-home" onclick="goHome()" class="active"><span class="dot"></span><span class="lbl">Início</span></a></li>
+    <li><a id="sb-t1" onclick="goTema(1)"><span class="dot"></span><span class="lbl">Medidas de Tendência Central</span><span class="num">T1</span></a></li>
+    <li><a id="sb-t2" onclick="goTema(2)"><span class="dot"></span><span class="lbl">Rigor & Acurácia</span><span class="num">T2</span></a></li>
+    <li><a id="sb-t3" onclick="goTema(3)"><span class="dot"></span><span class="lbl">Leitura de Gráficos</span><span class="num">T3</span></a></li>
+  </ul>
+  <div class="sb-sec">Ferramentas</div>
+  <ul class="sbn">
+    <li><a id="sb-calc" onclick="goSec('calc')"><span class="dot"></span><span class="lbl">Calculadora Interativa</span></a></li>
+    <li><a id="sb-fc" onclick="goSec('fc')"><span class="dot"></span><span class="lbl">Flashcards</span></a></li>
+    <li><a id="sb-quiz" onclick="goSec('quiz')"><span class="dot"></span><span class="lbl">Quiz Completo</span></a></li>
+  </ul>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <button class="mtog" onclick="toggleSb()">☰</button>
+    <h1 id="toptit">Bioestatística — Guia de Estudos</h1>
+    <div class="tb-acts">
+      <button class="btn btn-fill" onclick="goSec('quiz')">✏️ Fazer Quiz</button>
+    </div>
+  </div>
+
+  <div id="vtabs-bar" class="vtabs" style="display:none;">
+    <button class="vtab active" data-p="conteudo" onclick="swTab('conteudo',this)">Conteúdo</button>
+    <button class="vtab" data-p="calc" onclick="swTab('calc',this)">Calculadora</button>
+    <button class="vtab" data-p="fc" onclick="swTab('fc',this)">Flashcards</button>
+  </div>
+
+  <div class="cnt">
+
+    <!-- HOME -->
+    <div class="sec active" id="sec-home">
+      <div class="hero">
+        <h2>Bioestatística<br><em>sem mistério</em></h2>
+        <p>Média, mediana, moda, rigor, acurácia e gráficos — tudo com prática real e cálculos interativos.</p>
+        <div class="hero-badges">
+          <span class="hbdg" style="background:rgba(192,65,10,.25);color:var(--acc1m);">3 Temas</span>
+          <span class="hbdg" style="background:rgba(26,92,58,.25);color:#6ecf9e;">Calculadora Interativa</span>
+          <span class="hbdg" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);">Quiz + Flashcards</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="sc"><div class="n" style="color:var(--acc1);">3</div><div class="l">Temas</div></div>
+        <div class="sc"><div class="n" id="stat-done" style="color:var(--acc2);">0</div><div class="l">Estudados</div></div>
+        <div class="sc"><div class="n" style="color:var(--acc3);">15</div><div class="l">Flashcards</div></div>
+        <div class="sc"><div class="n" id="stat-quiz" style="color:var(--acc4);">0</div><div class="l">Quiz corretos</div></div>
+      </div>
+
+      <div class="stit">Temas do Guia</div>
+      <div class="cgrid">
+        <div class="ccard" onclick="goTema(1)">
+          <div class="cbdr" style="background:var(--acc1);"></div>
+          <div class="cico">📊</div>
+          <h3>Medidas de Tendência Central</h3>
+          <p>Média, mediana e moda — como calcular e quando usar cada uma.</p>
+          <div class="cfor">x̄ = Σx / n</div>
+        </div>
+        <div class="ccard" onclick="goTema(2)">
+          <div class="cbdr" style="background:var(--acc2);"></div>
+          <div class="cico">🎯</div>
+          <h3>Rigor & Acurácia</h3>
+          <p>A diferença entre repetibilidade e exatidão — com visualização de alvo.</p>
+          <div class="cfor">Acurácia ≠ Rigor</div>
+        </div>
+        <div class="ccard" onclick="goTema(3)">
+          <div class="cbdr" style="background:var(--acc3);"></div>
+          <div class="cico">📈</div>
+          <h3>Leitura de Gráficos</h3>
+          <p>Como interpretar gráficos de colunas e responder questões de prova.</p>
+          <div class="cfor">Colunas = Categorias</div>
+        </div>
+      </div>
+
+      <div class="stit">Macetes de Memorização</div>
+      <div class="mnem">💡 <strong>Média →</strong> "Todos contribuem" (você soma todos e divide).<br>
+      💡 <strong>Mediana →</strong> "Valor do meio" (organize e ache o centro).<br>
+      💡 <strong>Moda →</strong> "O que está na moda" (o mais frequente).<br>
+      💡 <strong>Rigor →</strong> "Resultados agrupados" (consistência, não exatidão).<br>
+      💡 <strong>Acurácia →</strong> "Acertar o alvo" (próximo do valor real).</div>
+    </div>
+
+    <!-- TEMA -->
+    <div class="sec" id="sec-tema">
+      <div id="panel-conteudo" class="panel active">
+        <div class="card" style="margin-bottom:16px;">
+          <div id="tema-content"></div>
+        </div>
+        <button class="btn btn-fill" id="done-btn" onclick="toggleDone()">Marcar como estudado</button>
+      </div>
+      <div id="panel-calc" class="panel">
+        <div id="calc-content"></div>
+      </div>
+      <div id="panel-fc" class="panel">
+        <div id="fc-tema-content"></div>
+      </div>
+    </div>
+
+    <!-- CALC STANDALONE -->
+    <div class="sec" id="sec-calc">
+      <div class="stit">Calculadora Interativa</div>
+      <div id="calc-standalone"></div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div class="sec" id="sec-fc">
+      <div class="stit">Flashcards — Clique para virar</div>
+      <div class="fcgrid" id="fc-all"></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="sec" id="sec-quiz">
+      <div class="qshell">
+        <div class="qpbar"><div class="qpfill" id="qpf"></div></div>
+        <div class="qinfo"><span id="qcur">Questão 1 de 10</span><span id="qscore">Acertos: 0</span></div>
+        <div id="quiz-body"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// DATA
+const TEMAS = [
+  {
+    id:1, title:'Medidas de Tendência Central', icon:'📊', cor:'var(--acc1)',
+    content:`
+      <div class="ctit">Tema 1 — Medidas de Tendência Central</div>
+      <h3 style="font-size:18px;margin-bottom:8px;">Representando dados com um único valor</h3>
+      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:18px;">Quando temos um conjunto de dados, precisamos de um jeito de resumi-los. As medidas de tendência central fazem exatamente isso.</p>
+      <div class="stit" style="margin-top:0;">As três medidas</div>
+      <table class="ctable">
+        <tr><th>Medida</th><th>O que é</th><th>Fórmula / Como calcular</th><th>Quando usar</th></tr>
+        <tr><td class="hl">Média</td><td>Soma de todos os valores dividida pelo total de observações</td><td style="font-family:'JetBrains Mono',monospace;">x̄ = Σx / n</td><td>Para representar o comportamento geral dos dados</td></tr>
+        <tr><td class="hl">Mediana</td><td>Valor que ocupa a posição central após ordenação crescente</td><td>Ordenar e pegar o do meio (ou média dos dois centrais)</td><td>Quando há valores extremos (outliers)</td></tr>
+        <tr><td class="hl">Moda</td><td>Valor que aparece com maior frequência</td><td>Contar a frequência de cada valor</td><td>Para dados categóricos ou quando a repetição importa</td></tr>
+      </table>
+      <div class="stit">Exemplo prático com o mesmo conjunto</div>
+      <div class="card" style="background:var(--bg);border:none;padding:16px;">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:14px;margin-bottom:10px;">Dados: <strong>6, 7, 8, 8, 10</strong></p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--rs);padding:12px 16px;flex:1;min-width:100px;text-align:center;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);margin-bottom:4px;">Média</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--acc1);">7,8</div>
+            <div style="font-size:11px;color:var(--ink3);">39 ÷ 5</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--rs);padding:12px 16px;flex:1;min-width:100px;text-align:center;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);margin-bottom:4px;">Mediana</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--acc2);">8</div>
+            <div style="font-size:11px;color:var(--ink3);">posição central</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--rs);padding:12px 16px;flex:1;min-width:100px;text-align:center;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);margin-bottom:4px;">Moda</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--acc3);">8</div>
+            <div style="font-size:11px;color:var(--ink3);">aparece 2x</div>
+          </div>
+        </div>
+      </div>
+      <div class="stit">Mediana com quantidade par de valores</div>
+      <div class="card" style="background:var(--bg);border:none;padding:16px;">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:14px;margin-bottom:10px;">Dados: <strong>2, 4, 6, 8</strong></p>
+        <div class="step-row">
+          <div class="step">1. Já está ordenado: 2, <strong>4, 6</strong>, 8 (par → dois valores centrais são 4 e 6)</div>
+          <div class="step">2. Mediana = (4 + 6) ÷ 2 = <strong>5</strong></div>
+        </div>
+      </div>
+      <div class="mnem">💡 <strong>Macete:</strong> Média = "Todos contribuem" | Mediana = "Valor do meio" | Moda = "O que está na moda"</div>
+      <div class="stit">Comparação rápida</div>
+      <table class="ctable">
+        <tr><th>Situação</th><th>Melhor usar</th><th>Por quê</th></tr>
+        <tr><td>Salários de uma empresa</td><td class="hl">Mediana</td><td>Um CEO com salário altíssimo distorce a média</td></tr>
+        <tr><td>Nota geral de uma turma</td><td class="hl">Média</td><td>Todos contribuem equilibradamente</td></tr>
+        <tr><td>Produto mais vendido</td><td class="hl">Moda</td><td>Interessa o valor mais frequente</td></tr>
+      </table>`
+  },
+  {
+    id:2, title:'Rigor & Acurácia', icon:'🎯', cor:'var(--acc2)',
+    content:`
+      <div class="ctit">Tema 2 — Rigor e Acurácia</div>
+      <h3 style="font-size:18px;margin-bottom:8px;">Dois conceitos que parecem sinônimos mas não são</h3>
+      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:18px;">Este é um dos pontos que mais cai em prova. A confusão é natural, mas a lógica é simples.</p>
+      <div class="stit" style="margin-top:0;">Definições</div>
+      <table class="ctable">
+        <tr><th>Conceito</th><th>Definição</th><th>Pergunta-chave</th><th>Analogia</th></tr>
+        <tr><td class="hl">Acurácia</td><td>Proximidade entre a medida e o valor verdadeiro</td><td>"O resultado está correto?"</td><td>Acertar o centro do alvo</td></tr>
+        <tr><td class="hl">Rigor (Precisão)</td><td>Proximidade entre várias medidas repetidas entre si</td><td>"Os resultados são consistentes?"</td><td>Tiros agrupados (mesmo fora do centro)</td></tr>
+      </table>
+      <div class="stit">Visualização do Alvo</div>
+      <div class="vis-wrap">
+        <div class="vis-box">
+          <h4>Alta Acurácia + Alto Rigor</h4>
+          <p>Tiros agrupados no centro</p>
+          <div class="target">
+            <div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div><div class="ring ring4"></div>
+            <div class="dot-vis" style="left:52%;top:48%;background:var(--acc1);"></div>
+            <div class="dot-vis" style="left:56%;top:54%;background:var(--acc1);"></div>
+            <div class="dot-vis" style="left:48%;top:53%;background:var(--acc1);"></div>
+            <div class="dot-vis" style="left:50%;top:47%;background:var(--acc1);"></div>
+          </div>
+          <div class="vis-label" style="color:var(--acc2);">✓ Ideal</div>
+          <div class="vis-sub">Rigoroso e acurado</div>
+        </div>
+        <div class="vis-box">
+          <h4>Alto Rigor + Baixa Acurácia</h4>
+          <p>Tiros agrupados fora do centro</p>
+          <div class="target">
+            <div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div><div class="ring ring4"></div>
+            <div class="dot-vis" style="left:22%;top:25%;background:var(--acc3);"></div>
+            <div class="dot-vis" style="left:26%;top:28%;background:var(--acc3);"></div>
+            <div class="dot-vis" style="left:20%;top:30%;background:var(--acc3);"></div>
+            <div class="dot-vis" style="left:24%;top:23%;background:var(--acc3);"></div>
+          </div>
+          <div class="vis-label" style="color:var(--acc1);">⚠ Problemático</div>
+          <div class="vis-sub">Rigoroso mas não acurado</div>
+        </div>
+        <div class="vis-box">
+          <h4>Baixo Rigor + Alta Acurácia</h4>
+          <p>Tiros espalhados ao redor do centro</p>
+          <div class="target">
+            <div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div><div class="ring ring4"></div>
+            <div class="dot-vis" style="left:50%;top:30%;background:var(--acc4);"></div>
+            <div class="dot-vis" style="left:70%;top:55%;background:var(--acc4);"></div>
+            <div class="dot-vis" style="left:35%;top:65%;background:var(--acc4);"></div>
+            <div class="dot-vis" style="left:60%;top:45%;background:var(--acc4);"></div>
+          </div>
+          <div class="vis-label" style="color:var(--acc4);">~ Instável</div>
+          <div class="vis-sub">Acurado em média, mas sem rigor</div>
+        </div>
+        <div class="vis-box">
+          <h4>Baixo Rigor + Baixa Acurácia</h4>
+          <p>Tiros espalhados e longe do centro</p>
+          <div class="target">
+            <div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div><div class="ring ring4"></div>
+            <div class="dot-vis" style="left:20%;top:80%;background:var(--ink4);"></div>
+            <div class="dot-vis" style="left:78%;top:20%;background:var(--ink4);"></div>
+            <div class="dot-vis" style="left:65%;top:75%;background:var(--ink4);"></div>
+            <div class="dot-vis" style="left:30%;top:30%;background:var(--ink4);"></div>
+          </div>
+          <div class="vis-label" style="color:var(--ink3);">✗ Inaceitável</div>
+          <div class="vis-sub">Sem rigor e sem acurácia</div>
+        </div>
+      </div>
+      <div class="stit">Exemplos com Números</div>
+      <table class="ctable">
+        <tr><th>Situação</th><th>Valor Real</th><th>Resultados</th><th>Diagnóstico</th></tr>
+        <tr><td>Balança calibrada</td><td>70 kg</td><td>69,9 / 70,0 / 70,1</td><td class="hl" style="color:var(--acc2);">Alta acurácia + alto rigor</td></tr>
+        <tr><td>Balança descalibrada mas constante</td><td>70 kg</td><td>65,0 / 65,1 / 65,0</td><td class="hl" style="color:var(--acc1);">Alto rigor, baixa acurácia</td></tr>
+        <tr><td>Balança instável mas centrada</td><td>70 kg</td><td>68 / 72 / 69 / 71</td><td class="hl" style="color:var(--acc4);">Alta acurácia, baixo rigor</td></tr>
+      </table>
+      <div class="mnem">💡 <strong>Macete:</strong> Rigor = "R" de <strong>R</strong>epetibilidade (tudo agrupado, consistente) | Acurácia = "A" de <strong>A</strong>certar o alvo (próximo do valor real)</div>`
+  },
+  {
+    id:3, title:'Leitura de Gráficos de Colunas', icon:'📈', cor:'var(--acc3)',
+    content:`
+      <div class="ctit">Tema 3 — Leitura de Gráficos de Colunas</div>
+      <h3 style="font-size:18px;margin-bottom:8px;">Como interpretar e responder questões de prova</h3>
+      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:18px;">O gráfico de colunas é o mais cobrado em provas. Saber lê-lo corretamente garante pontos fáceis.</p>
+      <div class="stit" style="margin-top:0;">Passo a Passo de Leitura</div>
+      <div class="tl">
+        <div class="tli">
+          <div class="tli-in">
+            <div class="tl-yr" style="background:var(--acc3l);color:var(--acc3);">Passo 1</div>
+            <div class="tl-title">Leia o título</div>
+            <div class="tl-body">O título diz <strong>o que está sendo medido</strong> e em qual contexto. Nunca pule esta etapa.</div>
+          </div>
+        </div>
+        <div class="tli">
+          <div class="tli-in">
+            <div class="tl-yr" style="background:var(--acc3l);color:var(--acc3);">Passo 2</div>
+            <div class="tl-title">Observe o eixo horizontal (X)</div>
+            <div class="tl-body">Contém as <strong>categorias</strong> sendo comparadas (ex: meses, grupos, regiões).</div>
+          </div>
+        </div>
+        <div class="tli">
+          <div class="tli-in">
+            <div class="tl-yr" style="background:var(--acc3l);color:var(--acc3);">Passo 3</div>
+            <div class="tl-title">Observe o eixo vertical (Y)</div>
+            <div class="tl-body">Contém os <strong>valores numéricos</strong> (frequência, porcentagem, quantidade). Atenção à escala!</div>
+          </div>
+        </div>
+        <div class="tli">
+          <div class="tli-in">
+            <div class="tl-yr" style="background:var(--acc3l);color:var(--acc3);">Passo 4</div>
+            <div class="tl-title">Compare a altura das colunas</div>
+            <div class="tl-body">Coluna mais alta = maior valor. Coluna mais baixa = menor valor. Diferença entre duas = subtraia os valores.</div>
+          </div>
+        </div>
+      </div>
+      <div class="stit">Perguntas Comuns em Prova</div>
+      <table class="ctable">
+        <tr><th>Pergunta</th><th>Como responder</th></tr>
+        <tr><td>Qual categoria possui maior frequência?</td><td class="hl">Identifique a coluna mais alta</td></tr>
+        <tr><td>Qual possui menor frequência?</td><td class="hl">Identifique a coluna mais baixa</td></tr>
+        <tr><td>Qual a diferença entre duas categorias?</td><td class="hl">Subtraia os valores das duas colunas</td></tr>
+        <tr><td>Qual o total observado?</td><td class="hl">Some os valores de todas as colunas</td></tr>
+        <tr><td>Qual representa X% do total?</td><td class="hl">Calcule: (valor da coluna ÷ total) × 100</td></tr>
+      </table>
+      <div class="stit">Armadilhas Comuns em Prova</div>
+      <div class="card" style="border-left:4px solid var(--acc1);">
+        <div class="ctit">Atenção Especial</div>
+        <div class="step-row">
+          <div class="step">⚠️ <strong>Escala não começa em zero:</strong> a diferença visual entre colunas parece maior do que é. Sempre leia os números.</div>
+          <div class="step">⚠️ <strong>Unidades diferentes:</strong> verifique se o eixo Y está em %, mil, ou unidades absolutas antes de calcular.</div>
+          <div class="step">⚠️ <strong>Colunas próximas:</strong> quando duas colunas têm alturas parecidas, leia os valores exatos — não confie apenas no visual.</div>
+        </div>
+      </div>
+      <div class="mnem">💡 <strong>Macete:</strong> T-H-V-C → <strong>T</strong>ítulo → <strong>H</strong>orizontal (categorias) → <strong>V</strong>ertical (valores) → <strong>C</strong>ompare as colunas</div>`
+  }
+];
+
+const ALL_FC = [
+  {tema:'Medidas de Tendência Central',frente:'O que é a Média?',verso:'Soma de todos os valores dividida pela quantidade de observações. Fórmula: x̄ = Σx / n'},
+  {tema:'Medidas de Tendência Central',frente:'Como calcular a Mediana com conjunto ímpar?',verso:'Ordene os dados em ordem crescente e pegue o valor central. Ex: 6,7,8,8,10 → Mediana = 8'},
+  {tema:'Medidas de Tendência Central',frente:'Como calcular a Mediana com conjunto par?',verso:'Ordene e faça a média dos dois valores centrais. Ex: 2,4,6,8 → os centrais são 4 e 6 → (4+6)/2 = 5'},
+  {tema:'Medidas de Tendência Central',frente:'O que é a Moda?',verso:'É o valor que aparece com maior frequência no conjunto de dados. Ex: 6,7,8,8,10 → Moda = 8'},
+  {tema:'Medidas de Tendência Central',frente:'Quando usar a Mediana em vez da Média?',verso:'Quando há outliers (valores extremos) que distorceriam a média. Ex: salários onde um CEO ganha muito mais que os demais.'},
+  {tema:'Rigor & Acurácia',frente:'O que é Acurácia?',verso:'Proximidade entre a medida obtida e o valor verdadeiro. Pergunta-chave: "O resultado está correto?"'},
+  {tema:'Rigor & Acurácia',frente:'O que é Rigor (Precisão)?',verso:'Proximidade entre várias medidas repetidas entre si. Pergunta-chave: "Os resultados são consistentes?"'},
+  {tema:'Rigor & Acurácia',frente:'É possível ter alto rigor e baixa acurácia?',verso:'Sim! Ex: balança descalibrada que sempre marca 65 kg para alguém que pesa 70 kg. Os resultados são consistentes (rigorosos) mas errados (não acurados).'},
+  {tema:'Rigor & Acurácia',frente:'Qual a analogia do alvo para acurácia?',verso:'Acurácia = tiros próximos ao centro do alvo. Não importa se estão agrupados ou espalhados — o que importa é a proximidade com o centro (valor real).'},
+  {tema:'Rigor & Acurácia',frente:'Alto rigor sem acurácia representa qual tipo de erro?',verso:'Erro sistemático (viés): as medidas são consistentes entre si, mas todas afastadas do valor real. É um problema de calibração.'},
+  {tema:'Leitura de Gráficos de Colunas',frente:'Como identificar a categoria com maior frequência?',verso:'Identifique a coluna mais alta no gráfico. Sempre confirme lendo o valor no eixo Y.'},
+  {tema:'Leitura de Gráficos de Colunas',frente:'Como calcular a diferença entre duas categorias?',verso:'Subtraia o valor menor do maior: diferença = valor A − valor B. Use os números do eixo Y, não a diferença visual.'},
+  {tema:'Leitura de Gráficos de Colunas',frente:'Como calcular o total em um gráfico de colunas?',verso:'Some os valores de todas as colunas. Ex: colunas com valores 10, 20, 30, 40 → total = 100.'},
+  {tema:'Leitura de Gráficos de Colunas',frente:'Qual é a ordem de leitura de um gráfico de colunas?',verso:'Título → Eixo horizontal (categorias) → Eixo vertical (valores) → Compare as alturas. Macete: T-H-V-C'},
+  {tema:'Leitura de Gráficos de Colunas',frente:'Armadilha: eixo Y não começa em zero. Como evitar o erro?',verso:'Sempre leia os valores numéricos das colunas, não confie apenas na diferença visual de altura. Colunas podem parecer o dobro mas serem apenas 10% diferentes.'},
+];
+
+const ALL_QUIZ = [
+  {tema:'Medidas de Tendência Central',txt:'Dado o conjunto de valores: 4, 6, 6, 8, 10, 12 — qual é a média?',opts:['7,5','7,67','8','6'],c:1,fb:'Soma = 4+6+6+8+10+12 = 46. Quantidade = 6. Média = 46 ÷ 6 ≈ 7,67. Lembre-se: média = Σx ÷ n, onde n é o número de valores.'},
+  {tema:'Medidas de Tendência Central',txt:'Para o conjunto: 3, 5, 7, 9, 11, 13 — qual é a mediana?',opts:['7','9','8','10'],c:2,fb:'O conjunto tem 6 valores (par). Os dois centrais são 7 e 9. Mediana = (7+9)/2 = 8. Em conjuntos pares, calculamos a média dos dois valores centrais.'},
+  {tema:'Medidas de Tendência Central',txt:'Num conjunto de notas: 5, 7, 8, 8, 8, 9, 10 — qual é a moda?',opts:['8','7','9','Não existe moda'],c:0,fb:'A moda é o valor mais frequente. O número 8 aparece 3 vezes, enquanto os outros aparecem apenas 1 vez. Portanto, Moda = 8.'},
+  {tema:'Medidas de Tendência Central',txt:'Qual medida é mais adequada para representar o salário típico de uma empresa onde a maioria ganha R$3.000 mas o CEO ganha R$80.000?',opts:['Média','Mediana','Moda','Variância'],c:1,fb:'A mediana é mais adequada quando há outliers. O salário do CEO distorceria a média para cima, dando uma falsa impressão do salário típico. A mediana representa o valor central real.'},
+  {tema:'Rigor & Acurácia',txt:'Uma balança sempre marca 68 kg para um paciente que pesa 70 kg. Como classificar essa balança?',opts:['Alta acurácia e alto rigor','Alta acurácia e baixo rigor','Baixa acurácia e alto rigor','Baixa acurácia e baixo rigor'],c:2,fb:'Os resultados são consistentes entre si (alto rigor), mas afastados do valor real de 70 kg (baixa acurácia). É um erro sistemático — a balança está descalibrada de forma constante.'},
+  {tema:'Rigor & Acurácia',txt:'Qual pergunta-chave define a ACURÁCIA?',opts:['"Os resultados são consistentes?"','"O resultado está correto?"','"Os dados são suficientes?"','"O método é repetível?"'],c:1,fb:'Acurácia sempre se refere à proximidade com o valor verdadeiro — "O resultado está correto?". Já rigor pergunta "Os resultados são consistentes entre si?" — independente de estarem certos ou errados.'},
+  {tema:'Rigor & Acurácia',txt:'Medições de temperatura: 22°C, 28°C, 19°C, 31°C, 25°C. A temperatura real é 25°C. Qual é o diagnóstico?',opts:['Alto rigor e alta acurácia','Alto rigor e baixa acurácia','Baixo rigor e alta acurácia','Baixo rigor e baixa acurácia'],c:2,fb:'Os valores variam bastante entre si (baixo rigor — não são consistentes), mas a média deles se aproxima de 25°C (alta acurácia em média). É como tiros espalhados ao redor do centro do alvo.'},
+  {tema:'Leitura de Gráficos de Colunas',txt:'Em um gráfico de colunas, como identificar a categoria com MENOR frequência?',opts:['Coluna mais alta','Coluna mais larga','Coluna mais baixa','Primeira coluna da esquerda'],c:2,fb:'No gráfico de colunas, a altura representa o valor. A coluna mais baixa corresponde à categoria com menor frequência. Sempre confirme lendo o valor no eixo Y.'},
+  {tema:'Leitura de Gráficos de Colunas',txt:'Um gráfico mostra: Categoria A = 40, Categoria B = 25, Categoria C = 35. Qual é o total observado?',opts:['75','100','65','105'],c:1,fb:'Total = soma de todas as colunas: 40 + 25 + 35 = 100. Em questões de prova, sempre some todos os valores quando perguntarem pelo total.'},
+  {tema:'Leitura de Gráficos de Colunas',txt:'O eixo Y de um gráfico começa em 50 (não em zero). Categoria A mede até 80, Categoria B até 60. A diferença real entre elas é:',opts:['20','40','Impossível saber','10'],c:0,fb:'A diferença real é sempre: valor A − valor B = 80 − 60 = 20. Independente de onde o eixo começa, a diferença entre os valores absolutos é a mesma. A armadilha é achar que a diferença visual representa o dobro — sempre calcule com os números.'},
+];
+
+// STATE
+let done = new Set();
+let curTid = null;
+let qzCur = 0;
+let qzScore = 0;
+
+// INIT
+function init(){
+  renderAllFC();
+  renderQuiz();
+  renderCalc('calc-standalone');
+  goHome();
+}
+
+// NAV
+function setSbA(id){
+  document.querySelectorAll('.sbn li a').forEach(a=>a.classList.remove('active'));
+  const el=document.getElementById(id);if(el)el.classList.add('active');
+}
+function hideAll(){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('vtabs-bar').style.display='none';
+}
+function goHome(){
+  hideAll();
+  document.getElementById('sec-home').classList.add('active');
+  document.getElementById('toptit').textContent='Bioestatística — Guia de Estudos';
+  setSbA('sb-home');scrTop();closeSb();
+}
+function goSec(n){
+  hideAll();
+  document.getElementById('sec-'+n).classList.add('active');
+  const tt={calc:'🧮 Calculadora Interativa',fc:'🃏 Flashcards',quiz:'✏️ Quiz Completo'};
+  document.getElementById('toptit').textContent=tt[n]||n;
+  setSbA('sb-'+n);scrTop();closeSb();
+}
+function goTema(id){
+  const t=TEMAS.find(x=>x.id===id);if(!t)return;
+  curTid=id;hideAll();
+  document.getElementById('sec-tema').classList.add('active');
+  document.getElementById('vtabs-bar').style.display='flex';
+  document.getElementById('toptit').textContent=t.icon+' '+t.title;
+  setSbA('sb-t'+id);
+  document.getElementById('tema-content').innerHTML=t.content;
+  renderCalc('calc-content');
+  renderFCTema(id);
+  updDoneBtn();
+  swTab('conteudo',document.querySelector('#vtabs-bar .vtab[data-p="conteudo"]'));
+  scrTop();closeSb();
+}
+function swTab(p,btn){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('#vtabs-bar .vtab').forEach(x=>x.classList.remove('active'));
+  const panel=document.getElementById('panel-'+p);
+  if(panel)panel.classList.add('active');
+  if(btn)btn.classList.add('active');
+  scrTop();
+}
+function toggleSb(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('ovl').classList.toggle('show');}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('ovl').classList.remove('show');}
+function scrTop(){window.scrollTo({top:0,behavior:'smooth'});}
+
+// DONE / PROGRESS
+function toggleDone(){
+  if(!curTid)return;
+  if(done.has(curTid))done.delete(curTid);else done.add(curTid);
+  updDoneBtn();updProg();
+  const a=document.getElementById('sb-t'+curTid);
+  if(a){if(done.has(curTid))a.classList.add('done');else a.classList.remove('done');}
+}
+function updDoneBtn(){
+  const btn=document.getElementById('done-btn'),d=done.has(curTid);
+  btn.textContent=d?'✓ Estudado':'Marcar como estudado';
+  if(d){btn.classList.add('btn-fill');btn.style.background='var(--acc2)';btn.style.borderColor='var(--acc2)';}
+  else{btn.classList.remove('btn-fill');btn.style.background='';btn.style.borderColor='';}
+}
+function updProg(){
+  const pct=Math.round(done.size/TEMAS.length*100);
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pbl').textContent=done.size+'/'+TEMAS.length+' temas';
+  document.getElementById('stat-done').textContent=done.size;
+}
+
+// CALCULATOR — renders into a given container ID, using unique IDs per container
+function renderCalc(containerId){
+  const uid=containerId; // use container id as prefix for unique element IDs
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  el.innerHTML=`
+    <div class="calc-wrap">
+      <div class="ctit">Calculadora de Medidas de Tendência Central</div>
+      <p style="font-size:12.5px;color:var(--ink3);margin-bottom:14px;">Digite os números separados por vírgula ou espaço:</p>
+      <div class="calc-inp-row">
+        <div class="calc-inp-grp" style="flex:3">
+          <label>Valores</label>
+          <input type="text" id="${uid}-tmc-vals" placeholder="Ex: 6, 7, 8, 8, 10" oninput="calcTMC('${uid}')">
+        </div>
+      </div>
+      <div class="calc-res" id="${uid}-tmc-res">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;">
+          <div><div class="cr-label">Média</div><div class="cr-val" id="${uid}-r-media">—</div></div>
+          <div><div class="cr-label">Mediana</div><div class="cr-val" id="${uid}-r-mediana" style="color:var(--acc2m);">—</div></div>
+          <div><div class="cr-label">Moda</div><div class="cr-val" id="${uid}-r-moda" style="color:var(--acc3m);">—</div></div>
+        </div>
+        <div id="${uid}-r-steps" class="step-row"></div>
+      </div>
+    </div>
+    <div class="calc-wrap" style="margin-top:14px;">
+      <div class="ctit">Verificador de Rigor & Acurácia</div>
+      <p style="font-size:12.5px;color:var(--ink3);margin-bottom:14px;">Insira o valor real e as medições obtidas:</p>
+      <div class="calc-inp-row">
+        <div class="calc-inp-grp" style="flex:1">
+          <label>Valor Real</label>
+          <input type="number" id="${uid}-pa-real" placeholder="Ex: 70" oninput="calcPA('${uid}')">
+        </div>
+        <div class="calc-inp-grp" style="flex:2">
+          <label>Medições Obtidas</label>
+          <input type="text" id="${uid}-pa-meds" placeholder="Ex: 69, 70, 71" oninput="calcPA('${uid}')">
+        </div>
+      </div>
+      <div class="calc-res" id="${uid}-pa-res">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div><div class="cr-label">Média das medições</div><div class="cr-val" id="${uid}-r-acc">—</div></div>
+          <div><div class="cr-label">Amplitude (rigor)</div><div class="cr-val" id="${uid}-r-prec" style="color:var(--acc2m);">—</div></div>
+        </div>
+        <div id="${uid}-r-pa-diag" class="step-row"></div>
+      </div>
+    </div>`;
+}
+
+function calcTMC(uid){
+  const inp=document.getElementById(uid+'-tmc-vals');if(!inp)return;
+  const vals=inp.value.split(/[,\s]+/).map(v=>parseFloat(v.trim())).filter(v=>!isNaN(v));
+  if(vals.length<2)return;
+  const res=document.getElementById(uid+'-tmc-res');
+  res.classList.add('show');
+  const soma=vals.reduce((a,b)=>a+b,0);
+  const media=soma/vals.length;
+  document.getElementById(uid+'-r-media').textContent=parseFloat(media.toFixed(4));
+  const sorted=[...vals].sort((a,b)=>a-b);
+  const n=sorted.length;
+  const mediana=n%2===1?sorted[Math.floor(n/2)]:(sorted[n/2-1]+sorted[n/2])/2;
+  document.getElementById(uid+'-r-mediana').textContent=parseFloat(mediana.toFixed(4));
+  const freq={};vals.forEach(v=>{freq[v]=(freq[v]||0)+1;});
+  const maxF=Math.max(...Object.values(freq));
+  const modas=Object.keys(freq).filter(k=>freq[k]===maxF);
+  document.getElementById(uid+'-r-moda').textContent=modas.length===vals.length?'Amodal':modas.join(', ');
+  document.getElementById(uid+'-r-steps').innerHTML=`
+    <div class="step">📐 <strong>Média:</strong> (${vals.join(' + ')}) ÷ ${vals.length} = ${soma} ÷ ${vals.length} = <strong>${parseFloat(media.toFixed(4))}</strong></div>
+    <div class="step">📏 <strong>Mediana:</strong> Ordenado: [${sorted.join(', ')}] → ${n%2===1?`posição central = <strong>${mediana}</strong>`:`média dos dois centrais (${sorted[n/2-1]} e ${sorted[n/2]}) = <strong>${mediana}</strong>`}</div>
+    <div class="step">🔁 <strong>Moda:</strong> ${Object.entries(freq).map(([k,v])=>`${k}(${v}x)`).join(', ')} → <strong>${modas.length===vals.length?'Sem moda':modas.join(', ')}</strong></div>`;
+}
+
+function calcPA(uid){
+  const real=parseFloat(document.getElementById(uid+'-pa-real').value);
+  const medsVal=document.getElementById(uid+'-pa-meds').value;
+  const meds=medsVal.split(/[,\s]+/).map(v=>parseFloat(v.trim())).filter(v=>!isNaN(v));
+  if(isNaN(real)||meds.length<2)return;
+  const res=document.getElementById(uid+'-pa-res');
+  res.classList.add('show');
+  const media=meds.reduce((a,b)=>a+b,0)/meds.length;
+  const erroMedia=Math.abs(media-real);
+  const amplitude=Math.max(...meds)-Math.min(...meds);
+  document.getElementById(uid+'-r-acc').textContent=parseFloat(media.toFixed(2))+' (erro: '+parseFloat(erroMedia.toFixed(2))+')';
+  document.getElementById(uid+'-r-prec').textContent='Amplitude: '+parseFloat(amplitude.toFixed(2));
+  const accGood=erroMedia<(real*0.05);
+  const precGood=amplitude<(real*0.1);
+  const diags=['Alto rigor + Alta acurácia ✅','Alto rigor + Baixa acurácia ⚠️','Baixo rigor + Alta acurácia ~','Baixo rigor + Baixa acurácia ✗'];
+  const idx=(precGood?0:2)+(accGood?0:1);
+  document.getElementById(uid+'-r-pa-diag').innerHTML=`
+    <div class="step">🎯 <strong>Acurácia:</strong> Média das medições (${parseFloat(media.toFixed(2))}) ${accGood?'está próxima':'está afastada'} do valor real (${real}). → ${accGood?'✅ Alta acurácia':'⚠️ Baixa acurácia'}</div>
+    <div class="step">🎯 <strong>Rigor:</strong> Amplitude entre medições = ${parseFloat(amplitude.toFixed(2))} (${precGood?'pequena variação':'grande variação'}). → ${precGood?'✅ Alto rigor':'⚠️ Baixo rigor'}</div>
+    <div class="step" style="border-left-color:var(--acc3);">📊 <strong>Diagnóstico:</strong> ${diags[idx]}</div>`;
+}
+
+// FLASHCARDS
+function renderAllFC(){
+  document.getElementById('fc-all').innerHTML=ALL_FC.map(f=>`
+    <div class="fc" onclick="this.classList.toggle('flip')">
+      <div class="fcin">
+        <div class="fcf"><span class="fctag">${f.tema}</span><p>${f.frente}</p><span class="fchint">clique para ver →</span></div>
+        <div class="fcb"><span class="fctag">${f.tema}</span><p>${f.verso}</p></div>
+      </div>
+    </div>`).join('');
+}
+function renderFCTema(id){
+  const t=TEMAS.find(x=>x.id===id);if(!t)return;
+  const fcs=ALL_FC.filter(f=>f.tema===t.title);
+  document.getElementById('fc-tema-content').innerHTML=`
+    <div class="stit">Flashcards — ${t.title}</div>
+    <div class="fcgrid">${fcs.map(f=>`
+      <div class="fc" onclick="this.classList.toggle('flip')">
+        <div class="fcin">
+          <div class="fcf"><span class="fctag">${f.tema}</span><p>${f.frente}</p><span class="fchint">clique →</span></div>
+          <div class="fcb"><span class="fctag">${f.tema}</span><p>${f.verso}</p></div>
+        </div>
+      </div>`).join('')}</div>`;
+}
+
+// QUIZ
+function renderQuiz(){
+  const body=document.getElementById('quiz-body');
+  const pct=Math.round((qzCur/ALL_QUIZ.length)*100);
+  document.getElementById('qpf').style.width=pct+'%';
+  document.getElementById('qcur').textContent='Questão '+(qzCur+1)+' de '+ALL_QUIZ.length;
+  document.getElementById('qscore').textContent='Acertos: '+qzScore;
+  if(qzCur>=ALL_QUIZ.length){
+    document.getElementById('qpf').style.width='100%';
+    const msg=qzScore>=8?'Excelente! Você domina o conteúdo.':qzScore>=6?'Bom desempenho! Revise os erros.':'Continue praticando — revise os temas com atenção.';
+    body.innerHTML=`<div class="score-card"><h2>Quiz concluído!</h2><p>${msg}</p><div class="big-score">${qzScore}/${ALL_QUIZ.length}</div><button class="btn btn-fill" onclick="resetQuiz()" style="background:var(--acc1);border-color:var(--acc1);color:#fff;margin-top:8px;">Refazer Quiz</button></div>`;
+    document.getElementById('stat-quiz').textContent=qzScore;
+    return;
+  }
+  const q=ALL_QUIZ[qzCur];
+  body.innerHTML=`
+    <div class="qq">
+      <div class="qq-tema" style="color:var(--acc1);">${q.tema}</div>
+      <div class="qq-text">${q.txt}</div>
+      <div class="qopts">${q.opts.map((o,i)=>`<button class="qopt" onclick="ansQZ(${i},${i===q.c})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+      <div class="qfb" id="qfb"></div>
+    </div>
+    <div class="qnav-row">
+      <button class="sbtn" onclick="mvQZ(-1)" ${qzCur===0?'disabled':''}>← Anterior</button>
+      <button class="sbtn" id="next-btn" onclick="mvQZ(1)" style="display:none;">Próxima →</button>
+    </div>`;
+}
+function ansQZ(oi,ic){
+  if(document.querySelector('.qopt:disabled'))return;
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.qopt')[oi].classList.add(ic?'correct':'wrong');
+  if(!ic)document.querySelectorAll('.qopt')[ALL_QUIZ[qzCur].c].classList.add('correct');
+  if(ic)qzScore++;
+  const fb=document.getElementById('qfb');
+  fb.className='qfb show '+(ic?'ok':'nok');
+  fb.innerHTML=`<div class="qfb-head">${ic?'✓ Correto!':'✗ Não exatamente'}</div><div class="qfb-body">${ALL_QUIZ[qzCur].fb}</div>`;
+  document.getElementById('next-btn').style.display='inline-block';
+  document.getElementById('qscore').textContent='Acertos: '+qzScore;
+}
+function mvQZ(d){
+  qzCur=Math.max(0,qzCur+d);
+  if(qzCur>ALL_QUIZ.length)qzCur=ALL_QUIZ.length;
+  renderQuiz();
+}
+function resetQuiz(){qzCur=0;qzScore=0;renderQuiz();}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+init();
+</script>
+</body>
+</html>
